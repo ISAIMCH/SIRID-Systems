@@ -1125,6 +1125,8 @@ export interface HistoryOrigin {
 export interface SharedWorkout extends HistoryOrigin {
   _id: string
   routineTitle: string
+  // Trained with the client's own routine (or a saved GymGo suggestion) instead of a coach's.
+  routineOrigin?: 'coach' | 'personal' | 'suggested'
   routineGoal?: string
   completedAt: string
   durationMinutes: number
