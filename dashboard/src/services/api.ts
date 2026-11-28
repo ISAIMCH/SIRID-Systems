@@ -393,6 +393,8 @@ export interface Routine extends RoutineDefinition {
   _id?: string
   assignedTo?: User | RoutineRelation | string | null
   status?: string
+  // 'personal' and 'suggested' routines belong to their client: staff only read them.
+  origin?: 'coach' | 'personal' | 'suggested'
 }
 
 export type RoutineTemplatePayload = RoutineDefinition

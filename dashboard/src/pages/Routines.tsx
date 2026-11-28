@@ -134,6 +134,15 @@ const ROUTINE_STATUS: Record<string, { label: string; tone: BadgeTone }> = {
   inactive: { label: 'Inactiva', tone: 'neutral' },
 }
 
+// Personal routines (and saved GymGo suggestions) are the client's own: staff see them but cannot change them.
+function isClientOwned(routine: Routine) {
+  return routine.origin === 'personal' || routine.origin === 'suggested'
+}
+
+function originLabel(routine: Routine) {
+  return routine.origin === 'suggested' ? 'Sugerida' : 'Personal'
+}
+
 function statusOf(routine: Routine) {
   const status = routine.status || 'active'
   return ROUTINE_STATUS[status] ?? { label: status, tone: 'neutral' as BadgeTone }
@@ -888,7 +897,9 @@ function Routines() {
     }
   }
 
-  const routineActions = (routine: Routine) => (
+  const routineActions = (routine: Routine) => isClientOwned(routine) ? (
+    <p className="text-right text-xs text-slate-500">Solo el cliente la edita</p>
+  ) : (
     <div className="flex items-center justify-end gap-1">
       <button className={`${iconButton} hover:text-brand-text`} type="button" aria-label={`Editar rutina ${routine.title}`} title="Editar" onClick={() => startEditRoutine(routine)}>
         <Pencil size={17} aria-hidden />
@@ -1049,6 +1060,7 @@ function Routines() {
                       </div>
                       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                         <Badge tone={status.tone}>{status.label}</Badge>
+                        {isClientOwned(routine) && <Badge tone="info">{originLabel(routine)}</Badge>}
                         <span>{routine.blocks?.length || 0} bloques · {exerciseCount(routine.blocks)} ejercicios</span>
                       </div>
                     </li>
@@ -1089,7 +1101,12 @@ function Routines() {
                             {routine.blocks?.length || 0} bloques · {exerciseCount(routine.blocks)} ejercicios
                             {routineScheduleDays(routine.blocks).length > 0 && <span className="block text-xs">{routineScheduleDays(routine.blocks).map((day) => day.slice(0, 3)).join(' · ')}</span>}
                           </td>
-                          <td className={tdClass}><Badge tone={status.tone}>{status.label}</Badge></td>
+                          <td className={tdClass}>
+                            <div className="flex flex-wrap gap-1">
+                              <Badge tone={status.tone}>{status.label}</Badge>
+                              {isClientOwned(routine) && <Badge tone="info">{originLabel(routine)}</Badge>}
+                            </div>
+                          </td>
                           <td className={tdClass}>{routineActions(routine)}</td>
                         </tr>
                       )
