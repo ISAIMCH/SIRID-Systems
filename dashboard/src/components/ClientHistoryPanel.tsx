@@ -216,7 +216,12 @@ function ClientHistoryPanel({ client, canSeeLogs, onClose }: ClientHistoryPanelP
                     {history.workouts.map((workout) => (
                       <tr key={workout._id}>
                         <td className={`${tdClass} whitespace-nowrap tabular`}>{formatDate(workout.completedAt)}</td>
-                        <td className={`${tdClass} font-medium text-ink`}>{workout.routineTitle}</td>
+                        <td className={`${tdClass} font-medium text-ink`}>
+                          {workout.routineTitle}
+                          {workout.routineOrigin === 'personal' || workout.routineOrigin === 'suggested' ? (
+                            <span className="ml-2 text-xs font-normal text-slate-500">{workout.routineOrigin === 'personal' ? 'Personal' : 'Sugerida'}</span>
+                          ) : null}
+                        </td>
                         <td className={`${tdClass} text-slate-500`}>{origin(workout)}</td>
                         <td className={`${tdClass} whitespace-nowrap text-right tabular`}>{workout.durationMinutes} min</td>
                         <td className={`${tdClass} whitespace-nowrap text-right tabular`}>{Math.round(workout.totalVolumeKg).toLocaleString('es-MX')} kg</td>

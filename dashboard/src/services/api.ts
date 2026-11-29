@@ -393,6 +393,8 @@ export interface Routine extends RoutineDefinition {
   _id?: string
   assignedTo?: User | RoutineRelation | string | null
   status?: string
+  // 'personal' and 'suggested' routines belong to their client: staff only read them.
+  origin?: 'coach' | 'personal' | 'suggested'
 }
 
 export type RoutineTemplatePayload = RoutineDefinition
@@ -1123,6 +1125,8 @@ export interface HistoryOrigin {
 export interface SharedWorkout extends HistoryOrigin {
   _id: string
   routineTitle: string
+  // Trained with the client's own routine (or a saved GymGo suggestion) instead of a coach's.
+  routineOrigin?: 'coach' | 'personal' | 'suggested'
   routineGoal?: string
   completedAt: string
   durationMinutes: number
