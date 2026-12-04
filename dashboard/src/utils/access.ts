@@ -29,6 +29,7 @@ const PAGE_ROLES: Record<string, StaffRole[]> = {
   '/movimientos': ['Admin', 'Recepcion'],
   '/subscriptions': ['Admin', 'Recepcion'],
   '/migracion': ['Admin', 'Recepcion'],
+  '/exportar': ['Admin'],
 }
 
 // Same mapping as the API: Propietario and Gerente act as Admin.

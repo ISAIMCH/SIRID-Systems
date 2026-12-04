@@ -1937,3 +1937,32 @@ export function dismissLegacyMember(id: string) {
 export function restoreLegacyMember(id: string) {
   return apiClient<{ member: LegacyMember }>(`/legacy-members/${id}/restore`, { method: 'POST' })
 }
+
+// F4 4.2: the gym's data as a CSV file (owner and managers). Saves it in the browser and says how many rows it had.
+export type ExportDataset = 'socios' | 'pagos' | 'ventas' | 'inventario' | 'movimientos'
+
+export async function downloadExport(dataset: ExportDataset, range: { from?: string; to?: string } = {}) {
+  const params = new URLSearchParams()
+  if (range.from) params.set('from', range.from)
+  if (range.to) params.set('to', range.to)
+  const headers = new Headers()
+  const token = localStorage.getItem('token')
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+  const activeGymId = getActiveGymId()
+  if (activeGymId && activeGymId !== ALL_GYMS) headers.set('X-Gym-Id', activeGymId)
+  const response = await fetch(`${API_BASE_URL}/exports/${dataset}${params.size ? `?${params}` : ''}`, { headers })
+  if (!response.ok) {
+    const data = (await response.json().catch(() => ({}))) as ApiErrorPayload
+    if (response.status === 401) clearStoredSession()
+    throw new ApiError(data.error || data.message || 'No se pudo exportar.', data, response.status)
+  }
+  const blob = await response.blob()
+  const filename = response.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1] ?? `${dataset}.csv`
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
+  return { filename, rows: Number(response.headers.get('X-Export-Rows') ?? 0), truncated: response.headers.get('X-Export-Truncated') === '1' }
+}
