@@ -252,6 +252,8 @@ export interface ClientEnrollmentPayload {
   availableTrainingDays?: number[]
   assignedCoach?: string
   observations?: string
+  // The «por migrar» entry this enrollment comes from: the API marks it as migrated.
+  legacyMemberId?: string
 }
 
 // A request to add, as a client, an account another gym registered. The gym sees only the email it typed.
@@ -1870,4 +1872,68 @@ export interface CashCut {
 
 export function getCashCut(params: { date?: string; staffId?: string } = {}) {
   return apiClient<CashCut>(`/commercial/cash-cut?${toQuery(params)}`)
+}
+
+// F4 4.1: members of the gym's previous system, migrated one by one as they renew.
+export type LegacyView = 'due' | 'pending' | 'expired' | 'migrated' | 'dismissed'
+
+export interface LegacyMember {
+  id: string
+  name: string
+  lastName: string
+  phone: string
+  email: string
+  planName: string
+  expiresAt: string
+  notes: string
+  status: 'pending' | 'migrated' | 'dismissed'
+  gymId: string
+  gymName: string
+  closedAt: string | null
+}
+
+export interface LegacyCounts {
+  pending: number
+  due: number
+  expired: number
+  migrated: number
+  dismissed: number
+  total: number
+}
+
+export interface LegacyImportRow {
+  line: number
+  name: string
+  lastName?: string
+  phone?: string
+  email?: string
+  planName?: string
+  expiresAt: string
+  gym?: string
+  notes?: string
+}
+
+export interface LegacyImportResult {
+  dryRun: boolean
+  importBatchId?: string
+  summary: { total: number; valid: number; rejected: number; expired: number }
+  rejected: { line: number; errors: string[] }[]
+}
+
+export function importLegacyMembers(rows: LegacyImportRow[], dryRun: boolean, gymId?: string) {
+  return apiClient<LegacyImportResult>('/legacy-members/import', { method: 'POST', body: JSON.stringify({ rows, dryRun, ...(gymId ? { gymId } : {}) }) })
+}
+
+export function getLegacyMembers(view: LegacyView, q: string, page = 1) {
+  const params = new URLSearchParams({ view, page: String(page) })
+  if (q.trim()) params.set('q', q.trim())
+  return apiClient<{ items: LegacyMember[]; total: number; page: number; pageSize: number; counts: LegacyCounts }>(`/legacy-members?${params}`)
+}
+
+export function dismissLegacyMember(id: string) {
+  return apiClient<{ member: LegacyMember }>(`/legacy-members/${id}/dismiss`, { method: 'POST' })
+}
+
+export function restoreLegacyMember(id: string) {
+  return apiClient<{ member: LegacyMember }>(`/legacy-members/${id}/restore`, { method: 'POST' })
 }

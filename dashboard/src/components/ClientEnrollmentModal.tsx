@@ -26,6 +26,9 @@ interface ClientEnrollmentModalProps {
   coaches?: User[]
   onEnrolled: (user: User) => void
   onClose: () => void
+  // Registering someone from «Por migrar»: their data comes filled in and the entry is closed on success.
+  prefill?: { name?: string; lastName?: string; email?: string; phone?: string; gymId?: string; observations?: string }
+  legacyMemberId?: string
 }
 
 const TRAINING_DAYS = [
@@ -188,10 +191,17 @@ function LinkPendingView({ pending, onLinked, onCancelled, onClose }: {
   )
 }
 
-function ClientEnrollmentModal({ initialOutcome = null, coaches = [], onEnrolled, onClose }: ClientEnrollmentModalProps) {
+function ClientEnrollmentModal({ initialOutcome = null, coaches = [], onEnrolled, onClose, prefill, legacyMemberId }: ClientEnrollmentModalProps) {
   const { isAllGyms } = useAuth()
-  const [form, setForm] = useState(emptyForm)
-  const [gymId, setGymId] = useState('')
+  const [form, setForm] = useState(() => ({
+    ...emptyForm,
+    name: prefill?.name ?? '',
+    lastName: prefill?.lastName ?? '',
+    email: prefill?.email ?? '',
+    phone: prefill?.phone ?? '',
+    observations: prefill?.observations ?? '',
+  }))
+  const [gymId, setGymId] = useState(prefill?.gymId ?? '')
   const [outcome, setOutcome] = useState<EnrollmentOutcome | null>(initialOutcome)
   const [pendingLink, setPendingLink] = useState<PendingLink | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -227,6 +237,7 @@ function ClientEnrollmentModal({ initialOutcome = null, coaches = [], onEnrolled
         assignedCoach: form.assignedCoach || undefined,
         observations: form.observations.trim() || undefined,
         ...targetGymField(isAllGyms, gymId),
+        ...(legacyMemberId ? { legacyMemberId } : {}),
       })
       if (result.linkRequest) {
         setPendingLink({ request: result.linkRequest, alreadyPending: result.alreadyPending, emailSent: result.emailSent })
