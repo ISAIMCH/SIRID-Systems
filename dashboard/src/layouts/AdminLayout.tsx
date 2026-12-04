@@ -17,6 +17,7 @@ import {
   Wrench,
   BookOpen,
   Gem,
+  FileDown,
   UserRoundCheck,
   X,
 } from 'lucide-react'
@@ -60,6 +61,7 @@ const navigation: NavItem[] = [
   { label: 'Promociones', to: '/promotions', icon: Megaphone, section: 'Comercial' },
   { label: 'Pagos', to: '/payments', icon: Receipt, section: 'Comercial' },
   { label: 'Suscripciones', to: '/subscriptions', icon: CreditCard, section: 'Comercial' },
+  { label: 'Exportar datos', to: '/exportar', icon: FileDown, section: 'Cuenta' },
   { label: 'Mi plan GymGo', to: '/billing', icon: Gem, section: 'Cuenta', ownerOnly: true },
   { label: 'Organizaciones', to: '/platform', icon: Building2, end: true, section: 'SIRID', platformOnly: true },
   { label: 'Catálogo global', to: '/platform/exercises', icon: BookOpen, section: 'SIRID', platformOnly: true },
