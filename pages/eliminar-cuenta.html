@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#09090b">
+    <meta name="description" content="Cómo eliminar tu cuenta de GymGo y tus datos, desde la app o desde esta página.">
+    <title>Eliminar tu cuenta | GymGo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/estilos.css">
+</head>
+<body class="auth-page">
+    <div class="auth-layout">
+        <aside class="auth-aside">
+            <a class="brand" href="../index.html" tabindex="-1" aria-hidden="true"><span class="brand-mark">G</span><span>GYMGO</span></a>
+            <div class="position-relative">
+                <span class="kicker on-dark">GymGo · SIRID Systems</span>
+                <h2>Eliminar tu cuenta</h2>
+                <p>Puedes cerrar tu cuenta de GymGo cuando quieras, desde la app o desde esta página.</p>
+                <ul class="auth-points">
+                    <li><i class="bi bi-lightning"></i>Es inmediato: no hay periodo de espera.</li>
+                    <li><i class="bi bi-envelope-check"></i>Te llega un correo cuando se completa.</li>
+                    <li><i class="bi bi-shield-lock"></i>Solo tú puedes hacerlo, con tu contraseña.</li>
+                </ul>
+            </div>
+            <div class="auth-aside-footer">&copy; 2026 SIRID Systems</div>
+        </aside>
+
+        <main class="auth-main">
+            <div class="auth-topbar">
+                <a class="brand d-lg-none" href="../index.html"><span class="brand-mark" aria-hidden="true">G</span><span>GYMGO</span></a>
+                <a class="auth-back-link ms-auto" href="../index.html"><i class="bi bi-arrow-left"></i>Volver al inicio</a>
+            </div>
+
+            <div class="auth-center">
+                <div class="login-card">
+                    <div class="mb-4">
+                        <h1 class="login-title">Eliminar tu cuenta</h1>
+                        <p class="auth-subtitle">Es inmediato y no se puede deshacer.</p>
+                    </div>
+
+                    <section class="mb-4" aria-labelledby="fromApp">
+                        <h2 id="fromApp" class="h6 fw-bold">Desde la app GymGo</h2>
+                        <ol class="small mb-0 ps-3">
+                            <li>Abre la app y entra a <strong>Perfil</strong>.</li>
+                            <li>Toca <strong>Ajustes y apariencia</strong> → <strong>Eliminar mi cuenta</strong>.</li>
+                            <li>Escribe tu contraseña y confirma.</li>
+                        </ol>
+                    </section>
+
+                    <h2 class="h6 fw-bold">Desde esta página</h2>
+                    <form id="deleteForm" novalidate>
+                        <div id="deleteStatus" class="status-msg mb-3" role="alert" aria-live="assertive"></div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Correo electrónico</label>
+                            <div class="input-icon">
+                                <i class="bi bi-envelope" aria-hidden="true"></i>
+                                <input type="email" class="form-control form-control-premium" id="email" autocomplete="email" maxlength="254" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Contraseña</label>
+                            <div class="input-icon">
+                                <i class="bi bi-lock" aria-hidden="true"></i>
+                                <input type="password" class="form-control form-control-premium has-toggle" id="password" autocomplete="current-password" maxlength="72" required>
+                                <button type="button" class="toggle-password" data-toggle-password="password" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="confirmDelete" required>
+                            <label class="form-check-label small" for="confirmDelete">Entiendo que mi cuenta y mis datos se eliminan para siempre.</label>
+                        </div>
+
+                        <button type="submit" class="btn btn-danger w-100" id="deleteSubmit">Eliminar mi cuenta</button>
+                    </form>
+
+                    <section class="small mt-4" aria-labelledby="whatGoes">
+                        <h2 id="whatGoes" class="h6 fw-bold">Qué se elimina</h2>
+                        <ul class="ps-3 mb-3">
+                            <li>Tu nombre, correo, teléfono, objetivos, peso, estatura y demás datos de tu perfil.</li>
+                            <li>Tus documentos y fotos.</li>
+                            <li>Tus rutinas, entrenamientos e historial compartido.</li>
+                            <li>Tus sesiones abiertas: se cierran en todos tus dispositivos.</li>
+                            <li>Los pedidos y pagos pendientes se cancelan.</li>
+                        </ul>
+                        <h2 class="h6 fw-bold">Qué se conserva</h2>
+                        <p class="mb-0">Los pagos, ventas y registros de acceso al gimnasio que ya ocurrieron, sin tu nombre ni tu correo, durante el plazo que exige la ley fiscal (hasta 5 años).</p>
+                    </section>
+
+                    <p class="auth-footer small mt-4 mb-0">
+                        ¿Eres dueño de un gimnasio? Escríbenos y te ayudamos a dar de baja o transferir tu gimnasio. ¿Olvidaste tu contraseña?
+                        <a href="recuperar.html">Recupérala</a>. Dudas: <a href="mailto:project.gymgo@gmail.com">project.gymgo@gmail.com</a>.
+                    </p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/config.js"></script>
+    <script src="../assets/js/analytics.js"></script>
+    <script src="../assets/js/ui.js"></script>
+    <script src="../assets/js/gymgo.js"></script>
+    <script src="../assets/js/eliminar-cuenta.js"></script>
+</body>
+</html>
