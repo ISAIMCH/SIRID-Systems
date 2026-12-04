@@ -13,6 +13,7 @@ import Payments from './pages/Payments'
 import Routines from './pages/Routines'
 import Subscriptions from './pages/Subscriptions'
 import Users from './pages/Users'
+import Migration from './pages/Migration'
 import AuthProvider from './store/AuthContext'
 import { useAuth } from './store/useAuth'
 import { canAccessPage, useStaffRoles } from './utils/access'
@@ -128,6 +129,7 @@ function App() {
                 <Route path="inventory" element={<Inventory />} />
                 <Route path="promotions" element={<Promotions />} />
                 <Route path="users" element={<Users />} />
+                <Route path="migracion" element={<Migration />} />
                 <Route path="payments" element={<Payments />} />
                 <Route path="routines" element={<Routines />} />
                 <Route path="sales" element={<Navigate to="/caja" replace />} />

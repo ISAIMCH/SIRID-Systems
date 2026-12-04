@@ -17,6 +17,7 @@ import {
   Wrench,
   BookOpen,
   Gem,
+  UserRoundCheck,
   X,
 } from 'lucide-react'
 import { useEffect, useState, type ComponentType } from 'react'
@@ -50,6 +51,7 @@ const navigation: NavItem[] = [
   { label: 'Equipo y mantenimiento', to: '/equipment', icon: Wrench, section: 'Operación' },
   { label: 'Inventario', to: '/inventory', icon: Package, section: 'Operación' },
   { label: 'Usuarios', to: '/users', icon: Users, section: 'Operación' },
+  { label: 'Por migrar', to: '/migracion', icon: UserRoundCheck, section: 'Operación' },
   { label: 'Documentos', to: '/documents', icon: FileText, section: 'Operación' },
   { label: 'Ejercicios', to: '/exercises', icon: Dumbbell, section: 'Entrenamiento' },
   { label: 'Rutinas', to: '/routines', icon: ClipboardList, section: 'Entrenamiento' },
