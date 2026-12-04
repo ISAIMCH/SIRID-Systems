@@ -26,6 +26,7 @@ const Documents = lazy(() => import('./pages/Documents'))
 const Platform = lazy(() => import('./pages/Platform'))
 const PlatformExercises = lazy(() => import('./pages/PlatformExercises'))
 const PlatformEquipment = lazy(() => import('./pages/PlatformEquipment'))
+const PlatformSupport = lazy(() => import('./pages/PlatformSupport'))
 const Billing = lazy(() => import('./pages/Billing'))
 const Cashier = lazy(() => import('./pages/Cashier'))
 const Movements = lazy(() => import('./pages/Movements'))
@@ -116,6 +117,7 @@ function App() {
                 <Route path="platform" element={<Platform />} />
                 <Route path="platform/exercises" element={<PlatformExercises />} />
                 <Route path="platform/equipment" element={<PlatformEquipment />} />
+                <Route path="platform/support" element={<PlatformSupport />} />
               </Route>
               <Route element={<OwnerRoute />}>
                 <Route path="billing" element={<Billing />} />

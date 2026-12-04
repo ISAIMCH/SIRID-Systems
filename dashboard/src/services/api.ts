@@ -1102,6 +1102,103 @@ export function updateOrganizationGymLimit(id: string, gymLimit: number) {
   )
 }
 
+// F4 4.6: SIRID support tools — API health, incident history, error log and one organization's diagnosis.
+type ServiceStatus = 'ok' | 'down' | 'not_configured'
+
+export interface PlatformHealth {
+  status: 'ok' | 'degraded' | 'down'
+  checks: {
+    api: { status: ServiceStatus }
+    database: { status: ServiceStatus; latencyMs: number | null }
+    mail: { status: ServiceStatus }
+    storage: { status: ServiceStatus }
+    payments: { status: ServiceStatus; mode: string }
+  }
+  uptimeSeconds: number
+  time: string
+  metrics: {
+    windowMinutes: number
+    requests: number
+    serverErrors: number
+    errorRate: number
+    latencyMs: { p50: number | null; p95: number | null; max: number | null }
+  }
+  process: { node: string; rssMb: number; heapUsedMb: number }
+  alerts: { email: 'configured' | 'not_configured' }
+}
+
+export interface PlatformIncident {
+  _id: string
+  kind: string
+  subject: string
+  detail: string
+  emailed: boolean
+  occurredAt: string
+  createdAt: string
+}
+
+export interface PlatformErrorEntry {
+  _id: string
+  source: 'request' | 'process'
+  status: number | null
+  message: string
+  stack: string
+  method: string
+  path: string
+  userId: string | null
+  organizationId: string | null
+  organizationName: string | null
+  createdAt: string
+}
+
+export interface OrganizationDiagnostics {
+  organization: PlatformOrganization
+  features: { iot: boolean }
+  findings: { level: 'error' | 'warning'; message: string }[]
+  gyms: {
+    id: string
+    name: string
+    timezone: string
+    isActive: boolean
+    devices: { id: string; name: string; keyPreview: string; lastSeenAt: string | null; revokedAt: string | null; createdAt: string }[]
+    access: {
+      checkIns: number
+      denied: number
+      checkIns24h: number
+      denied24h: number
+      byDevice: number
+      byStaff: number
+      offlinePass: number
+      lastEventAt: string | null
+      deniedReasons: { code: string | null; message: string | null; count: number }[]
+    }
+    live: { available: boolean; reception: number; managers: number; coaches: number }
+  }[]
+  people: { gyms: number; staff: number; clients: number; activeMemberships: number; pushEnabledClients: number; legacyPending: number }
+  errors: {
+    last24h: number
+    last7d: number
+    latest: { id: string; status: number | null; method: string; path: string; message: string; createdAt: string }[]
+  }
+  generatedAt: string
+}
+
+export function getPlatformHealth() {
+  return apiClient<PlatformHealth>('/platform/health', {}, { withGym: false })
+}
+
+export function getPlatformIncidents(limit = 50) {
+  return apiClient<{ incidents: PlatformIncident[] }>(`/platform/incidents?limit=${limit}`, {}, { withGym: false })
+}
+
+export function getPlatformErrors(filters: { id?: string; organizationId?: string; days?: number; limit?: number } = {}) {
+  return apiClient<{ errors: PlatformErrorEntry[] }>(`/platform/errors${queryString(filters)}`, {}, { withGym: false })
+}
+
+export function getOrganizationDiagnostics(id: string) {
+  return apiClient<OrganizationDiagnostics>(`/platform/organizations/${id}/diagnostics`, {}, { withGym: false })
+}
+
 // Etapa 6: a client's consent for one gym's staff to see their history from every organization.
 export type HistoryShareStatus = 'pending' | 'approved' | 'rejected' | 'revoked'
 

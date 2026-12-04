@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Building2, Check, ChevronDown, Gem, Hourglass, Layers, MapPin, Pause, Phone, Play, Search, ShieldOff, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Building2, Check, ChevronDown, Gem, Hourglass, Layers, MapPin, Pause, Phone, Play, Search, ShieldOff, Stethoscope, X } from 'lucide-react'
 import {
   getPlatformOrganization,
   getPlatformOrganizations,
@@ -303,6 +304,12 @@ function OrganizationCard({ organization, plans, onAction, onChange, onEditPlan 
         >
           Ver sucursales <ChevronDown size={16} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden />
         </button>
+        <Link
+          className="inline-flex items-center gap-1.5 self-start rounded-lg px-2 py-1.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-ink sm:self-auto"
+          to={`/platform/support?org=${organization.id}`}
+        >
+          <Stethoscope size={16} aria-hidden /> Diagnóstico
+        </Link>
       </footer>
 
       {(error || isOpen) && (
