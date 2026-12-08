@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Camera, CameraOff, History, Keyboard, LogIn, LogOut, ScanLine, XCircle } from 'lucide-react'
+import { Camera, CameraOff, History, Keyboard, LogIn, LogOut, ScanLine, UserCheck, XCircle } from 'lucide-react'
 import jsQR from 'jsqr'
 import GymSelect from '../components/GymSelect'
 import OccupancyMonitor from '../components/OccupancyMonitor'
@@ -10,7 +10,7 @@ import Segmented from '../components/ui/Segmented'
 import Badge from '../components/ui/Badge'
 import EmptyState from '../components/ui/EmptyState'
 import { errorAlert, fieldClass, hintClass, primaryButton, secondaryButton } from '../components/ui/styles'
-import { ApiError, registerQrAccess } from '../services/api'
+import { ApiError, registerManualAccess, registerQrAccess, searchCashierClients, type CashierClientResult } from '../services/api'
 import { useAuth } from '../store/useAuth'
 import { targetGymField } from '../utils/targetGym'
 import { denialTitleForCode } from '../utils/accessReasons'
@@ -85,6 +85,9 @@ function Access() {
   const [history, setHistory] = useState<ScanResult[]>([])
   const [manualToken, setManualToken] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [clientQuery, setClientQuery] = useState('')
+  const [clientMatches, setClientMatches] = useState<CashierClientResult[] | null>(null)
+  const [searchError, setSearchError] = useState<string | null>(null)
 
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -92,19 +95,20 @@ function Access() {
   const busyRef = useRef(false)
   const lastTokenRef = useRef<string | null>(null)
 
-  const submitToken = useCallback(async (qrToken: string) => {
+  // A QR scan or a hand-made entry: both show their answer the same way.
+  const submitAccess = useCallback(async (request: () => ReturnType<typeof registerQrAccess>, fallbackMessage: string) => {
     if (busyRef.current) return
     busyRef.current = true
     setIsSubmitting(true)
     let next: ScanResult
     try {
-      const response = await registerQrAccess({ qrToken, ...targetGymField(isAllGyms, gymId) })
+      const response = await request()
       next = { kind: response.access.event, name: response.access.userName, at: response.access.occurredAt }
     } catch (requestError) {
       next = {
         kind: 'error',
         title: denialTitle(requestError),
-        message: requestError instanceof Error ? requestError.message : 'No se pudo validar el QR.',
+        message: requestError instanceof Error ? requestError.message : fallbackMessage,
         at: new Date().toISOString(),
       }
     }
@@ -112,7 +116,12 @@ function Access() {
     setHistory((current) => [next, ...current].slice(0, 10))
     setIsSubmitting(false)
     window.setTimeout(() => { busyRef.current = false }, RESULT_PAUSE_MS)
-  }, [isAllGyms, gymId])
+  }, [])
+
+  const submitToken = useCallback((qrToken: string) => submitAccess(
+    () => registerQrAccess({ qrToken, ...targetGymField(isAllGyms, gymId) }),
+    'No se pudo validar el QR.',
+  ), [submitAccess, isAllGyms, gymId])
 
   const stopCamera = useCallback(() => {
     if (timerRef.current !== null) window.clearInterval(timerRef.current)
@@ -169,6 +178,27 @@ function Access() {
     if (!token) return
     await submitToken(token)
     setManualToken('')
+  }
+
+  async function handleClientSearch(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setSearchError(null)
+    try {
+      const response = await searchCashierClients(clientQuery)
+      setClientMatches(response.clients)
+    } catch (searchFailure) {
+      setClientMatches(null)
+      setSearchError(searchFailure instanceof Error ? searchFailure.message : 'No se pudo buscar.')
+    }
+  }
+
+  async function letClientIn(client: CashierClientResult) {
+    await submitAccess(
+      () => registerManualAccess({ userId: client.id, ...targetGymField(isAllGyms, gymId) }),
+      'No se pudo registrar el acceso.',
+    )
+    setClientMatches(null)
+    setClientQuery('')
   }
 
   const needsGym = isAllGyms && !gymId
@@ -244,6 +274,33 @@ function Access() {
               </div>
               <p className={hintClass}>Con un lector USB, coloca el cursor en el campo y escanea el QR.</p>
             </form>
+          </Panel>
+
+          <Panel title="Sin QR" icon={UserCheck}>
+            <form onSubmit={handleClientSearch}>
+              <label className="sr-only" htmlFor="access-client">Buscar socio</label>
+              <div className="flex gap-2">
+                <input className={`${fieldClass} min-w-0 flex-1`} id="access-client" value={clientQuery} onChange={(event) => setClientQuery(event.target.value)} autoComplete="off" disabled={needsGym} placeholder="Nombre, correo o teléfono" />
+                <button className={`${secondaryButton} shrink-0`} type="submit" disabled={needsGym || clientQuery.trim().length < 2}>Buscar</button>
+              </div>
+              <p className={hintClass}>Si el torniquete o el celular fallan. Se revisa la membresía igual que con el QR y cuenta para la racha.</p>
+            </form>
+            {searchError && <p className={`${errorAlert} mt-3`} role="alert">{searchError}</p>}
+            {clientMatches && (
+              clientMatches.length ? (
+                <ul className="mt-3 divide-y divide-slate-100 text-sm">
+                  {clientMatches.map((client) => (
+                    <li className="flex items-center justify-between gap-3 py-2.5" key={client.id}>
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-ink">{client.name}</p>
+                        <p className="truncate text-xs text-slate-500">{client.membership?.planName ?? 'Sin plan'}</p>
+                      </div>
+                      <button className={`${primaryButton} shrink-0`} type="button" disabled={isSubmitting} onClick={() => void letClientIn(client)}>Registrar</button>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className={`${hintClass} mt-3`}>Sin resultados.</p>
+            )}
           </Panel>
 
           <Panel title="Últimos escaneos" icon={History}>

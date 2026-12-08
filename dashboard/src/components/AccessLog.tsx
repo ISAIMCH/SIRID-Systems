@@ -22,6 +22,7 @@ function entryDetail(entry: AccessLogEntry) {
   if (entry.source === 'auto') {
     return entry.reason?.code === 'max_stay' ? 'Salida automática: más de 4 h sin registrar la salida' : 'Salida automática al entrar a otra sucursal'
   }
+  if (entry.source === 'manual') return entry.validatedBy ? `Registrado sin QR por ${entry.validatedBy}` : 'Registrado sin QR'
   if (entry.device) return `Torniquete ${entry.device}`
   if (entry.validatedBy) return `Escaneado por ${entry.validatedBy}`
   return '—'

@@ -945,6 +945,14 @@ export function registerQrAccess(data: { qrToken: string; gymId?: string }) {
   }, { sessionOn401: 'keep' })
 }
 
+// Reception lets a client in without a QR (the turnstile or the phone failed): same rules, and it counts for the streak.
+export function registerManualAccess(data: { userId: string; gymId?: string }) {
+  return apiClient<{ accepted: boolean; access: AccessResult }>('/access/manual', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }, { sessionOn401: 'keep' })
+}
+
 export type DocumentKind = 'staff' | 'client'
 export type DocumentStatus = 'pending' | 'verified' | 'rejected'
 export type DocumentCategory = 'cv' | 'identification' | 'fiscal' | 'certification' | 'availability' | 'evaluation' | 'student_id' | 'other'
@@ -1510,7 +1518,7 @@ export interface AccessLogEntry {
   occurredAt: string
   event: AccessLogEvent
   // auto: the API closed a check-in left open when the client entered another gym.
-  source: 'qr' | 'pin' | 'auto'
+  source: 'qr' | 'pin' | 'auto' | 'manual'
   reason: { code: string | null; message: string } | null
   gym: { id: string; name: string; timezone: string | null }
   client: { id: string; name: string; email?: string } | null
