@@ -19,6 +19,7 @@ import {
   Gem,
   FileDown,
   Stethoscope,
+  BarChart3,
   UserRoundCheck,
   X,
 } from 'lucide-react'
@@ -68,6 +69,7 @@ const navigation: NavItem[] = [
   { label: 'Catálogo global', to: '/platform/exercises', icon: BookOpen, section: 'SIRID', platformOnly: true },
   { label: 'Catálogo de equipos', to: '/platform/equipment', icon: Dumbbell, section: 'SIRID', platformOnly: true },
   { label: 'Soporte', to: '/platform/support', icon: Stethoscope, section: 'SIRID', platformOnly: true },
+  { label: 'Analítica', to: '/platform/analytics', icon: BarChart3, section: 'SIRID', platformOnly: true },
 ]
 
 const APPLICATION_STATUS = { pending: 'está en revisión', rejected: 'fue rechazada', suspended: 'está suspendida', active: 'está activa' } as const

@@ -6,6 +6,7 @@ import {
   getPlatformOrganizations,
   getSaasPlans,
   updateOrganizationGymLimit,
+  updateOrganizationTestFlag,
   updateOrganizationStatus,
   type OrganizationStatus,
   type PlatformOrganization,
@@ -175,6 +176,19 @@ function OrganizationCard({ organization, plans, onAction, onChange, onEditPlan 
     }
   }
 
+  // Test organizations stay out of the pilot analytics unless the report asks for them.
+  async function toggleTest(isTest: boolean) {
+    setError(null)
+    setIsSaving(true)
+    try {
+      onChange((await updateOrganizationTestFlag(organization.id, isTest)).organization)
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'No se pudo cambiar la organización.')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
   async function saveLimit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
@@ -206,6 +220,7 @@ function OrganizationCard({ organization, plans, onAction, onChange, onEditPlan 
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="truncate font-display text-2xl font-bold tracking-tight text-ink">{organization.name}</h2>
               <Badge tone={badge.tone}>{badge.label}</Badge>
+              {organization.isTest && <Badge tone="info">De prueba</Badge>}
             </div>
             <p className="mt-0.5 text-sm text-slate-500">
               {[organization.legalName, organization.rfc].filter(Boolean).join(' · ') || 'Sin datos fiscales'} · Solicitud del {formatDate(organization.createdAt)}
@@ -296,6 +311,16 @@ function OrganizationCard({ organization, plans, onAction, onChange, onEditPlan 
             {isSaving ? 'Guardando...' : 'Guardar'}
           </button>
         </form>
+        <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 text-sm font-medium text-slate-700" title="Las organizaciones de prueba quedan fuera de la analítica salvo que se incluyan a propósito.">
+          <input
+            className="h-4 w-4 rounded border-slate-300 accent-emerald-600"
+            type="checkbox"
+            checked={organization.isTest}
+            disabled={isSaving}
+            onChange={(event) => void toggleTest(event.target.checked)}
+          />
+          Organización de prueba
+        </label>
         <button
           className="inline-flex items-center gap-1.5 self-start rounded-lg px-2 py-1.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-ink sm:self-auto"
           type="button"

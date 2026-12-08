@@ -1035,6 +1035,8 @@ export interface PlatformOrganization {
   status: OrganizationStatus
   statusReason: string | null
   gymLimit: number
+  // A demo or test organization: pilot analytics leave it out unless asked.
+  isTest: boolean
   allowedTransitions: OrganizationStatus[]
   createdAt: string
   approvedAt: string | null
@@ -1100,6 +1102,114 @@ export function updateOrganizationGymLimit(id: string, gymLimit: number) {
     { method: 'PATCH', body: JSON.stringify({ gymLimit }) },
     { withGym: false },
   )
+}
+
+export function updateOrganizationTestFlag(id: string, isTest: boolean) {
+  return apiClient<{ organization: PlatformOrganization }>(
+    `/platform/organizations/${id}`,
+    { method: 'PATCH', body: JSON.stringify({ isTest }) },
+    { withGym: false },
+  )
+}
+
+// Pilot analytics (SIRID only): aggregated reports, "<5" for cells of 1 to 4 members.
+export type AnalyticsReportName = 'adoption' | 'cohorts' | 'impact' | 'features' | 'workouts' | 'baseline'
+export type AnalyticsCell = string | number | null
+export interface AnalyticsTable {
+  title: string
+  columns: { key: string; label: string }[]
+  rows: Record<string, AnalyticsCell>[]
+}
+export interface AnalyticsReport {
+  report: AnalyticsReportName
+  scope: { organizationId: string | null; gymId: string | null; from: string; to: string; includeTest: boolean }
+  organizations: number
+  tables: Record<string, AnalyticsTable>
+  notes: string[]
+}
+export interface AnalyticsQuery {
+  organizationId?: string
+  gymId?: string
+  from?: string
+  to?: string
+  includeTest?: boolean
+}
+export interface AnalyticsFilterOrganization {
+  id: string
+  name: string
+  isTest: boolean
+  status: OrganizationStatus
+  gyms: { id: string; name: string; isActive: boolean }[]
+}
+export interface AnalyticsBaselineEntry {
+  id: string
+  organizationId: string
+  month: string
+  activeMembers: number
+  newMembers: number
+  churned: number
+  note: string | null
+  updatedAt: string
+}
+
+function analyticsParams(query: AnalyticsQuery) {
+  const params = new URLSearchParams()
+  if (query.organizationId) params.set('organizationId', query.organizationId)
+  if (query.gymId) params.set('gymId', query.gymId)
+  if (query.from) params.set('from', query.from)
+  if (query.to) params.set('to', query.to)
+  if (query.includeTest) params.set('includeTest', 'true')
+  return params
+}
+
+export function getAnalyticsFilters() {
+  return apiClient<{ organizations: AnalyticsFilterOrganization[] }>('/platform/analytics/filters', {}, { withGym: false })
+}
+
+export function getAnalyticsReport(report: AnalyticsReportName, query: AnalyticsQuery) {
+  const params = analyticsParams(query)
+  return apiClient<AnalyticsReport>(`/platform/analytics/${report}${params.size ? `?${params}` : ''}`, {}, { withGym: false })
+}
+
+// Downloads one table of a report as CSV.
+export async function downloadAnalyticsCsv(report: AnalyticsReportName, table: string, query: AnalyticsQuery) {
+  const params = analyticsParams(query)
+  params.set('format', 'csv')
+  params.set('table', table)
+  const headers = new Headers()
+  const token = localStorage.getItem('token')
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+  const response = await fetch(`${API_BASE_URL}/platform/analytics/${report}?${params}`, { headers })
+  if (!response.ok) {
+    const data = (await response.json().catch(() => ({}))) as ApiErrorPayload
+    if (response.status === 401) clearStoredSession()
+    throw new ApiError(data.error || data.message || 'No se pudo exportar.', data, response.status)
+  }
+  const blob = await response.blob()
+  const filename = response.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1] ?? `analitica-${report}-${table}.csv`
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+export function getAnalyticsBaselineEntries(organizationId?: string) {
+  const query = organizationId ? `?organizationId=${organizationId}` : ''
+  return apiClient<{ entries: AnalyticsBaselineEntry[] }>(`/platform/analytics/baseline-entries${query}`, {}, { withGym: false })
+}
+
+export function saveAnalyticsBaselineEntry(payload: { organizationId: string; month: string; activeMembers: number; newMembers: number; churned: number; note?: string | null }) {
+  return apiClient<{ entry: AnalyticsBaselineEntry }>(
+    '/platform/analytics/baseline-entries',
+    { method: 'PUT', body: JSON.stringify(payload) },
+    { withGym: false },
+  )
+}
+
+export function deleteAnalyticsBaselineEntry(id: string) {
+  return apiClient<void>(`/platform/analytics/baseline-entries/${id}`, { method: 'DELETE' }, { withGym: false })
 }
 
 // F4 4.6: SIRID support tools — API health, incident history, error log and one organization's diagnosis.
