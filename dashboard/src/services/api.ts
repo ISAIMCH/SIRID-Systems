@@ -1257,7 +1257,8 @@ export interface PlatformIncident {
 
 export interface PlatformErrorEntry {
   _id: string
-  source: 'request' | 'process'
+  // app: a screen of the mobile app that could not draw (method is the platform, path the screen).
+  source: 'request' | 'process' | 'app'
   status: number | null
   message: string
   stack: string
