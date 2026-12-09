@@ -414,7 +414,7 @@ function ErrorsPanel({ organizations }: { organizations: PlatformOrganization[] 
               <details>
                 <summary className="cursor-pointer list-none">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone={entry.source === 'process' ? 'danger' : 'warning'}>{entry.source === 'process' ? 'Proceso' : entry.status ?? 'Error'}</Badge>
+                    <Badge tone={entry.source === 'process' ? 'danger' : 'warning'}>{entry.source === 'process' ? 'Proceso' : entry.source === 'app' ? 'App' : entry.status ?? 'Error'}</Badge>
                     {entry.path && <span className="font-mono text-xs text-slate-600">{entry.method} {entry.path}</span>}
                     {entry.organizationName && <Badge tone="neutral">{entry.organizationName}</Badge>}
                   </div>

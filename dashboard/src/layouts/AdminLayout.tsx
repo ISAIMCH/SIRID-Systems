@@ -271,7 +271,7 @@ function AdminLayout() {
             <p>
               {subscription.phase === 'ok'
                 ? <>Prueba de <strong>GymGo {subscription.planName}</strong>: te quedan <strong className="tabular">{subscription.daysLeft} {subscription.daysLeft === 1 ? 'día' : 'días'}</strong>, hasta el {formatLongDate(subscription.trialEndsAt)}.</>
-                : <>Tu plan de GymGo venció. {subscription.phase === 'grace' ? `Tu equipo puede seguir hasta el ${formatLongDate(subscription.graceEndsAt)}.` : 'Tu gimnasio está pausado.'}</>}
+                : <>Tu plan de GymGo venció. {subscription.phase === 'grace' ? `Tú y tu equipo pueden seguir operando hasta el ${formatLongDate(subscription.graceEndsAt)}; después el gimnasio se pausa.` : 'Tu gimnasio está pausado.'}</>}
             </p>
             <Link className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition ${subscription.phase === 'ok' ? 'bg-brand text-brand-ink hover:bg-brand-hover' : 'bg-red-600 text-white hover:bg-red-700'}`} to="/billing">
               <Gem size={14} aria-hidden /> {subscription.phase === 'ok' ? 'Ver mi plan' : 'Pagar ahora'}
