@@ -189,6 +189,8 @@ function Access() {
   async function handleClientSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSearchError(null)
+    // A new search is for someone else: the previous answer no longer applies.
+    setResult(null)
     try {
       const response = await searchCashierClients(clientQuery)
       setClientMatches(response.clients)
