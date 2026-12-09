@@ -21,6 +21,16 @@ for (const entry of PUBLIC_ENTRIES) {
   if (fs.existsSync(source)) fs.cpSync(source, path.join(out, entry), { recursive: true });
 }
 
+// The public web (sign-up, checkout) talks to the same API as the dashboard: a test site built with the test API
+// must never send owners to production. assets/js/config.js keeps the production URL for local and old copies.
+const PRODUCTION_API = "'https://sirid-systemsappmovil.onrender.com'";
+const apiOrigin = process.env.VITE_GYMGO_API_URL.replace(/\/api\/?$/, '');
+const webConfig = path.join(out, 'assets', 'js', 'config.js');
+const config = fs.readFileSync(webConfig, 'utf8');
+if (!config.includes(PRODUCTION_API)) throw new Error(`${webConfig} ya no trae ${PRODUCTION_API}: actualiza build-site.js.`);
+fs.writeFileSync(webConfig, config.replace(PRODUCTION_API, JSON.stringify(apiOrigin)));
+console.log(`Web pública → API ${apiOrigin}`);
+
 const dashboard = path.join(root, 'dashboard');
 const run = (command) => execSync(command, { cwd: dashboard, stdio: 'inherit' });
 run('npm ci');

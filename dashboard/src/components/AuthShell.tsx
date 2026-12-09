@@ -26,7 +26,7 @@ interface AuthShellProps {
 // Shared frame for the public screens (login, signup): brand panel on desktop, a card with the form beside it.
 function AuthShell({ eyebrow, width = 'md', children }: AuthShellProps) {
   return (
-    <main className="flex min-h-screen bg-canvas">
+    <main className="flex min-h-[calc(100vh-var(--env-banner-h))] bg-canvas">
       <aside className="relative hidden w-[400px] shrink-0 flex-col justify-between overflow-hidden bg-ink p-10 text-slate-300 lg:flex xl:w-[460px]">
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand/20 blur-3xl" aria-hidden="true" />
         <Logo dark />

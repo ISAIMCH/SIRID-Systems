@@ -137,14 +137,14 @@ function AdminLayout() {
   }, [isMenuOpen])
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-[calc(100vh-var(--env-banner-h))] bg-canvas">
       <div
         className={`fixed inset-0 z-20 bg-ink/50 backdrop-blur-[2px] transition-opacity duration-200 lg:hidden ${isMenuOpen ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
         aria-hidden="true"
         onClick={() => setIsMenuOpen(false)}
       />
       <aside
-        className={`fixed inset-y-0 left-0 z-30 flex h-screen w-[264px] flex-col bg-ink text-slate-400 transition-transform duration-300 ease-out lg:translate-x-0 ${isMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}`}
+        className={`fixed bottom-0 left-0 top-[var(--env-banner-h)] z-30 flex w-[264px] flex-col bg-ink text-slate-400 transition-transform duration-300 ease-out lg:translate-x-0 ${isMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}`}
         aria-label="Menú lateral"
       >
         <div className="flex items-center justify-between px-5 pb-5 pt-6">
@@ -250,7 +250,7 @@ function AdminLayout() {
         </div>
       </aside>
 
-      <main className="h-screen min-h-screen overflow-y-auto lg:ml-[264px]">
+      <main className="h-[calc(100vh-var(--env-banner-h))] overflow-y-auto lg:ml-[264px]">
         <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-white/5 bg-ink/95 px-4 py-3 text-white backdrop-blur lg:hidden">
           <button className="grid h-10 w-10 place-items-center rounded-lg text-slate-300 transition hover:bg-white/5 hover:text-white" type="button" aria-label="Abrir menú" aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen(true)}>
             <Menu size={22} aria-hidden />
