@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import AdminLayout from './layouts/AdminLayout'
+import EnvironmentBanner from './components/EnvironmentBanner'
 import Equipment from './pages/Equipment'
 import Exercises from './pages/Exercises'
 import Inventory from './pages/Inventory'
@@ -106,6 +107,7 @@ function PlatformRoute() {
 function App() {
   return (
     <AuthProvider>
+      <EnvironmentBanner />
       <BrowserRouter basename="/dashboard">
         <Routes>
           <Route path="login" element={<Login />} />

@@ -4,6 +4,8 @@
 
 @layer base {
   :root {
+    /* Height of the "PRUEBAS" strip (components/EnvironmentBanner.tsx); 0 in production. */
+    --env-banner-h: 0px;
     color: #09090b;
     background: #f4f4f5;
     font-synthesis: none;
@@ -13,6 +15,7 @@
 
   body {
     margin: 0;
+    padding-top: var(--env-banner-h);
     min-width: 320px;
     @apply bg-canvas font-sans text-ink;
   }
