@@ -17,7 +17,12 @@ import { denialTitleForCode } from '../utils/accessReasons'
 
 type ScanResult =
   | { kind: 'check-in' | 'check-out'; name: string; at: string }
-  | { kind: 'error'; title: string; message: string; at: string }
+  | { kind: 'error'; title: string; message: string; at: string; name?: string }
+
+// "Beto Ruiz: membresía no vigente" when the person is known (entry without QR); the bare reason otherwise.
+function errorHeadline(result: { title: string; name?: string }) {
+  return result.name ? `${result.name}: ${result.title.charAt(0).toLowerCase()}${result.title.slice(1)}` : result.title
+}
 
 const SCAN_INTERVAL_MS = 200
 // Time the result stays on screen before the next QR is read, so the same client isn't scanned twice.
@@ -46,7 +51,7 @@ function ResultCard({ result }: { result: ScanResult }) {
       <div className="flex animate-pop-in items-center gap-4 rounded-card border border-red-200 bg-red-50 p-5 text-red-800" role="alert" key={result.at}>
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-red-600 text-white"><XCircle size={26} aria-hidden /></span>
         <div className="min-w-0">
-          <p className="font-display text-2xl font-bold leading-tight">{result.title}</p>
+          <p className="font-display text-2xl font-bold leading-tight">{errorHeadline(result)}</p>
           <p className="text-sm">{result.message}</p>
         </div>
       </div>
@@ -96,7 +101,7 @@ function Access() {
   const lastTokenRef = useRef<string | null>(null)
 
   // A QR scan or a hand-made entry: both show their answer the same way.
-  const submitAccess = useCallback(async (request: () => ReturnType<typeof registerQrAccess>, fallbackMessage: string) => {
+  const submitAccess = useCallback(async (request: () => ReturnType<typeof registerQrAccess>, fallbackMessage: string, name?: string) => {
     if (busyRef.current) return
     busyRef.current = true
     setIsSubmitting(true)
@@ -110,6 +115,7 @@ function Access() {
         title: denialTitle(requestError),
         message: requestError instanceof Error ? requestError.message : fallbackMessage,
         at: new Date().toISOString(),
+        ...(name ? { name } : {}),
       }
     }
     setResult(next)
@@ -196,6 +202,7 @@ function Access() {
     await submitAccess(
       () => registerManualAccess({ userId: client.id, ...targetGymField(isAllGyms, gymId) }),
       'No se pudo registrar el acceso.',
+      client.name,
     )
     setClientMatches(null)
     setClientQuery('')
@@ -309,7 +316,7 @@ function Access() {
                 {history.map((item, index) => (
                   <li className="flex items-center justify-between gap-3 py-2.5" key={`${item.at}-${index}`}>
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-ink">{item.kind === 'error' ? item.title : item.name}</p>
+                      <p className="truncate font-medium text-ink">{item.kind === 'error' ? errorHeadline(item) : item.name}</p>
                       {item.kind === 'error' && <p className="truncate text-xs text-slate-500">{item.message}</p>}
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
