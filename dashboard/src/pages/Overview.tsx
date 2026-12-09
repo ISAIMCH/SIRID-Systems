@@ -323,7 +323,11 @@ function Overview() {
   const scopeName = isAllGyms
     ? 'Todas las sucursales'
     : organizationGyms.find((gym) => gym.id === activeGymId)?.name ?? session?.organization?.name ?? 'GymGo'
-  const [today] = useState(() => new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()))
+  // Only the first letter goes up: "Lunes, 8 de diciembre", not "Lunes, 8 De Diciembre".
+  const [today] = useState(() => {
+    const text = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
+    return text.charAt(0).toUpperCase() + text.slice(1)
+  })
 
   const quickActions: QuickAction[] = [
     { label: 'Registrar cliente', description: 'Alta con código de activación', to: '/users?accion=registrar', icon: UserPlus, visible: canEnroll },
@@ -342,7 +346,7 @@ function Overview() {
   return (
     <section className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <header className="flex flex-col gap-1">
-        <p className="text-sm font-medium capitalize text-slate-500">{today} · <span className="normal-case">{scopeName}</span></p>
+        <p className="text-sm font-medium text-slate-500">{today} · {scopeName}</p>
         <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-[44px]">
           {firstName ? `Hola, ${firstName}` : 'Inicio'}
         </h1>
